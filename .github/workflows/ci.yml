@@ -1,7 +1,10 @@
 name: CI
 
+# pushとプルリクエストのたびに、テストとビルドを確かめる。
+# (リリースは、手動実行の release.yml で行う)
 on:
   push:
+    branches: [master]
   pull_request:
 
 permissions:
@@ -12,38 +15,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build and Test
+  build-and-test:
+    name: Test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
 
-      - name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
+      - name: Test release scripts
+        run: bash scripts/test-calc-version.sh
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
+      - name: Set up Android build
+        uses: ./.github/actions/setup-android-build
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest
+      - name: Unit tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      # lintは参考として実行する(警告があっても、ここでは失敗させない)
+      - name: Lint
+        continue-on-error: true
+        run: ./gradlew --no-daemon :app:lintDebug
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # プルリクエストを、実機で試せるようにする
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
