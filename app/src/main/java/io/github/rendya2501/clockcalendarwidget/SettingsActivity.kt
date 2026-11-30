@@ -63,6 +63,7 @@ class SettingsActivity : Activity() {
     private lateinit var radioTheme: RadioGroup
     private lateinit var switchDigital: Switch
     private lateinit var switchAlarm: Switch
+    private lateinit var switchHolidays: Switch
     private lateinit var switchLabel: Switch
     private lateinit var switchSecondHand: Switch
     private lateinit var switchMondayStart: Switch
@@ -108,6 +109,7 @@ class SettingsActivity : Activity() {
         radioTheme = requireViewById<RadioGroup>(R.id.radio_theme)
         switchDigital = requireViewById<Switch>(R.id.switch_digital)
         switchAlarm = requireViewById<Switch>(R.id.switch_alarm)
+        switchHolidays = requireViewById<Switch>(R.id.switch_holidays)
         switchLabel = requireViewById<Switch>(R.id.switch_label)
         switchSecondHand = requireViewById<Switch>(R.id.switch_second_hand)
         switchMondayStart = requireViewById<Switch>(R.id.switch_monday_start)
@@ -143,6 +145,7 @@ class SettingsActivity : Activity() {
         if (savedInstanceState == null) watchThemeChange()
         switchDigital.isChecked = config.showDigital
         switchAlarm.isChecked = config.showAlarm
+        switchHolidays.isChecked = config.showHolidays
         switchLabel.isChecked = config.showLabel
         switchSecondHand.isChecked = config.showSecondHand
         switchMondayStart.isChecked = config.mondayStart
@@ -409,6 +412,7 @@ class SettingsActivity : Activity() {
             theme = selectedTheme(),
             showDigital = switchDigital.isChecked,
             showAlarm = switchAlarm.isChecked,
+            showHolidays = switchHolidays.isChecked,
             showLabel = switchLabel.isChecked,
             showSecondHand = switchSecondHand.isChecked,
             mondayStart = switchMondayStart.isChecked,

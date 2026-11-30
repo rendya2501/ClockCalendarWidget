@@ -9,7 +9,7 @@
 
 ## インストール
 
-1. [Releases](../../releases) から最新の `clock-calendar-widget-release-vX.Y.Z.apk` をスマホでダウンロードして開く
+1. [Releases](../../releases) から最新の `clock-calendar-widget-vX.Y.Z.apk` をスマホでダウンロードして開く
    (ブラウザに「提供元不明のアプリ」のインストールを許可する必要があります)
 2. ホーム画面の空きを長押し → ウィジェット → Clock Calendar Widget から追加
 
@@ -27,6 +27,7 @@
     - 文字盤の都市コード(Tokyo → TYO など)の表示/非表示
     - 秒針の表示/非表示
     - カレンダーの週の始まり(日曜/月曜)
+    - 日本の祝日を赤く表示(日本のタイムゾーンのときだけ。祝日は、ネットや権限なしで、アプリの中で計算しています)
     - 時計とカレンダーの左右の入れ替え(初めは時計が左)
     - 背景の濃さ(0〜100%。下げると壁紙が透けます)
 - **タップしたときに開くアプリ**: 時計の部分とカレンダーの部分で、それぞれ別のアプリを選べます(「何もしない」も選べます)。都市の選択と同じ画面で、アプリ名で検索でき、いま選んでいるものにはチェックが付きます。「既定」「何もしない」は一覧の上に固定されます(キーボードを出している間は隠れます)。初めは端末の時計アプリと既定のカレンダーアプリです
@@ -84,6 +85,13 @@ base64 -w0 release.jks
 
 Settings → Environments → New environment → 名前を `release` にして作成 →
 **Required reviewers** に自分を追加します。「Prevent self-review」はオフのままにします(自分で承認するため)。
+
+## 開発
+
+- **テスト**: `./gradlew :app:testDebugUnitTest`(週の並び、0時の計算、祝日、都市コードなど、純粋な計算が対象)
+- **CI**: pushとプルリクエストのたびに、テストとデバッグAPKのビルドが走ります(`.github/workflows/ci.yml`)。Actionsの成果物から、デバッグAPKをダウンロードして試せます
+- **依存の更新**: Dependabotが、GitHub ActionsとGradleの更新を、毎週プルリクエストにします(`.github/dependabot.yml`)
+- **祝日の計算**: `JapaneseHolidays.kt`。内閣府の公式データ(2000〜2027年)と全日付が一致することを、単体テストで確認しています。毎年2月に翌年分が発表されたら、`app/src/test/resources/japanese_holidays_2000_2027.txt` を更新して、テストが通るか確かめてください
 
 ## ローカルビルド
 

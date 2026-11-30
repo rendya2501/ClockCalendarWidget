@@ -18,6 +18,7 @@ data class WidgetConfig(
     val theme: ThemeMode = ThemeMode.DARK,  // ダーク / ライト / 端末に従う
     val showAlarm: Boolean = true,       // 次のアラームがあるとき、ベルを出すか
     val showDigital: Boolean = true,     // 文字盤の中のデジタル時計を表示するか
+    val showHolidays: Boolean = true,    // 日本の祝日を赤く表示するか(日本のタイムゾーンのときだけ働く)
     val backgroundPercent: Int = 100,    // 背景の濃さ(0〜100%)
     val clockApp: String? = null,     // 時計部分をタップしたときのアプリ(パッケージ名)。null = 既定の時計アプリ、TapTarget.NONE = 何もしない
     val calendarApp: String? = null,  // カレンダー部分をタップしたときのアプリ。null = 既定のカレンダーアプリ、TapTarget.NONE = 何もしない
@@ -25,6 +26,10 @@ data class WidgetConfig(
     /** 実際に使うタイムゾーン */
     val zone: ZoneId
         get() = timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
+
+    /** 日本の祝日を表示するか。設定がオンで、日本時間と同じタイムゾーンのときだけ */
+    val usesJapaneseHolidays: Boolean
+        get() = showHolidays && zone.rules == ZoneId.of("Asia/Tokyo").rules
 
     /** 文字盤に描くラベル(都市コード)。空文字なら非表示 */
     val label: String
@@ -42,6 +47,7 @@ object WidgetPrefs {
     private const val THEME = "theme"
     private const val DIGITAL = "digital"
     private const val ALARM = "alarm"
+    private const val HOLIDAYS = "holidays"
     private const val BG_PERCENT = "bg_percent"
     private const val CLOCK_APP = "clock_app"
     private const val CALENDAR_APP = "calendar_app"
@@ -63,6 +69,7 @@ object WidgetPrefs {
                 ?.let { name -> runCatching { ThemeMode.valueOf(name) }.getOrNull() } ?: ThemeMode.DARK,
             showDigital = p.getBoolean(key(DIGITAL, id), true),
             showAlarm = p.getBoolean(key(ALARM, id), true),
+            showHolidays = p.getBoolean(key(HOLIDAYS, id), true),
             backgroundPercent = p.getInt(key(BG_PERCENT, id), 100).coerceIn(0, 100),
             clockApp = p.getString(key(CLOCK_APP, id), null),
             calendarApp = p.getString(key(CALENDAR_APP, id), null),
@@ -79,6 +86,7 @@ object WidgetPrefs {
             .putString(key(THEME, id), config.theme.name)
             .putBoolean(key(DIGITAL, id), config.showDigital)
             .putBoolean(key(ALARM, id), config.showAlarm)
+            .putBoolean(key(HOLIDAYS, id), config.showHolidays)
             .putInt(key(BG_PERCENT, id), config.backgroundPercent.coerceIn(0, 100))
             .putOrRemove(key(CLOCK_APP, id), config.clockApp)
             .putOrRemove(key(CALENDAR_APP, id), config.calendarApp)
@@ -88,7 +96,7 @@ object WidgetPrefs {
     fun delete(context: Context, ids: IntArray) {
         val editor = prefs(context).edit()
         for (id in ids) {
-            listOf(TZ, SHOW_LABEL, SECOND_HAND, MONDAY_START, SWAP, THEME, DIGITAL, ALARM, BG_PERCENT, CLOCK_APP, CALENDAR_APP).forEach { editor.remove(key(it, id)) }
+            listOf(TZ, SHOW_LABEL, SECOND_HAND, MONDAY_START, SWAP, THEME, DIGITAL, ALARM, HOLIDAYS, BG_PERCENT, CLOCK_APP, CALENDAR_APP).forEach { editor.remove(key(it, id)) }
         }
         editor.apply()
     }

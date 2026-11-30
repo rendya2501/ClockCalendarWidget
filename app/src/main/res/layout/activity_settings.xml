@@ -136,6 +136,14 @@
                 android:text="@string/monday_start" />
 
             <Switch
+                android:id="@+id/switch_holidays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/show_holidays" />
+
+            <Switch
                 android:id="@+id/switch_swap"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

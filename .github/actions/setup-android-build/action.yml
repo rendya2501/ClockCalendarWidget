@@ -1,0 +1,31 @@
+name: Set up Android build
+description: JDK 17、Android SDK、Gradle(キャッシュ付き)を準備する。呼ぶ前に actions/checkout が必要。
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "17"
+
+    - name: Set up Android SDK
+      uses: android-actions/setup-android@v4
+      with:
+        packages: platform-tools
+
+    - name: Install Android SDK packages
+      shell: bash
+      run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+    # キャッシュは、オープンソースの方式(basic)を明示している。
+    # 既定の方式は、Gradle社の独自のキャッシュ部品を使うため。
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
+      with:
+        cache-provider: basic
+
+    - name: Grant execute permission for gradlew
+      shell: bash
+      run: chmod +x gradlew

@@ -53,5 +53,6 @@ android {
 }
 
 dependencies {
+    // 純粋な計算(週の並び、0時の計算、祝日、都市コードなど)の単体テスト用
     testImplementation("junit:junit:4.13.2")
 }
