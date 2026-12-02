@@ -19,8 +19,8 @@ object ClockFace {
     // ---- 見た目の調整用 ----
     private const val NUMBER_RADIUS = 0.76f // 数字を置く位置(半径比。数字の外接矩形の中心)
     private const val NUMBER_RADIUS_TEN = 0.74f // 「10」だけは横幅があるので、少し内側(灰色の時計盤の実測)
-    private const val NUMBER_SIZE = 0.11f       // 数字の大きさ(直径比)
-    private const val LABEL_SIZE = 0.088f        // ラベルの大きさ(直径比)
+    private const val NUMBER_SIZE = 0.12f       // 数字の大きさ(直径比)
+    private const val LABEL_SIZE = 0.09f        // ラベルの大きさ(直径比)
     private const val LABEL_OFFSET = 0.40f       // 中心から上へ(半径比)
 
     private const val TICK_OUTER = 0.98f         // 目盛りの外側(半径比)
