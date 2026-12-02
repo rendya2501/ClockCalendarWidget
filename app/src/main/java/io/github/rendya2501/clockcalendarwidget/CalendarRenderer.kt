@@ -34,6 +34,7 @@ object CalendarRenderer {
         today: LocalDate = LocalDate.now(),
         mondayStart: Boolean = false,
         palette: Palette = Palette.DARK,
+        isHoliday: (LocalDate) -> Boolean = { false },
     ): Bitmap {
         val width = (CELL_W * 7).toInt()
         val height = (HEADER_H + WEEK_H + CELL_H * ROWS).toInt()
@@ -77,6 +78,7 @@ object CalendarRenderer {
             paint.color = when {
                 isToday -> Color.WHITE
                 !inMonth -> palette.otherMonth
+                isHoliday(date) -> palette.accent
                 WeekLayout.isWeekend(col, mondayStart) -> palette.weekend
                 else -> palette.date
             }

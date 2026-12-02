@@ -17,9 +17,10 @@ object ClockFace {
     private const val DIAL_DP = 200f
 
     // ---- 見た目の調整用 ----
-    private const val NUMBER_RADIUS = 0.72f      // 数字を置く位置(半径比)
-    private const val NUMBER_SIZE = 0.10f        // 数字の大きさ(直径比)
-    private const val LABEL_SIZE = 0.07f
+    private const val NUMBER_RADIUS = 0.77f // 数字を置く位置(半径比。数字の外接矩形の中心)
+    private const val NUMBER_RADIUS_TEN = 0.75f // 「10」だけは横幅があるので、少し内側(灰色の時計盤の実測)
+    private const val NUMBER_SIZE = 0.11f       // 数字の大きさ(直径比)
+    private const val LABEL_SIZE = 0.088f        // ラベルの大きさ(直径比)
     private const val LABEL_OFFSET = 0.40f       // 中心から上へ(半径比)
 
     private const val TICK_OUTER = 0.98f         // 目盛りの外側(半径比)
@@ -81,8 +82,8 @@ object ClockFace {
         }
         paint.style = Paint.Style.FILL
 
-        // 数字
-        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        // 数字とラベルは太字
+        paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
         paint.textAlign = Paint.Align.CENTER
 
         paint.color = NUMBER_COLOR
@@ -90,8 +91,9 @@ object ClockFace {
         val numberShift = -(paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2f
         for (n in 1..12) {
             val angle = Math.toRadians(n * 30.0 - 90.0)
-            val x = r + (r * NUMBER_RADIUS * cos(angle)).toFloat()
-            val y = r + (r * NUMBER_RADIUS * sin(angle)).toFloat() + numberShift
+            val rad = if (n == 10 ) NUMBER_RADIUS_TEN else NUMBER_RADIUS
+            val x = r + (r * rad * cos(angle)).toFloat()
+            val y = r + (r * rad * sin(angle)).toFloat() + numberShift
             canvas.drawText(n.toString(), x, y, paint)
         }
 

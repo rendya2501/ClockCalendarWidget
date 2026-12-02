@@ -91,9 +91,12 @@ class ClockCalendarWidget : AppWidgetProvider() {
                 R.id.analog_clock, "setDial",
                 Icon.createWithBitmap(ClockFace.createDial(context, config.label, palette.dialRing))
             )
+            // 日本のタイムゾーンのときだけ、祝日を赤く描く
+            val isHoliday: (LocalDate) -> Boolean =
+                if (config.usesJapaneseHolidays) JapaneseHolidays::isHoliday else { _ -> false }
             views.setImageViewBitmap(
                 R.id.calendar_image,
-                CalendarRenderer.render(LocalDate.now(config.zone), config.mondayStart, palette)
+                CalendarRenderer.render(LocalDate.now(config.zone), config.mondayStart, palette, isHoliday)
             )
 
             // 秒針。オフのときは外す(オンのときも毎回指定して、オフからオンへ戻せるようにする)
