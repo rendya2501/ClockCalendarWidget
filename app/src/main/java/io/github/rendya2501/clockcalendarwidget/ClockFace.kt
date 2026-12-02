@@ -81,8 +81,8 @@ object ClockFace {
         }
         paint.style = Paint.Style.FILL
 
-        // 数字
-        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        // 数字とラベルは太字
+        paint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
         paint.textAlign = Paint.Align.CENTER
 
         paint.color = NUMBER_COLOR
