@@ -44,4 +44,21 @@ class MidnightClockTest {
             MidnightClock.nextAfter(Instant.parse("2026-11-01T03:00:00Z"), ZoneId.of("America/New_York"))
         ).toMinutes())
     }
+
+    @Test
+    fun theDayDaylightSavingEndsStillReturnsTheNextLocalMidnight() {
+        // ニューヨークの夏時間が終わる2026-11-01の0:30(EDT)。翌日の0時は標準時(EST)なので、UTCでは05:00
+        assertEquals(
+            ZonedDateTime.of(2026, 11, 2, 0, 0, 5, 0, ZoneId.of("America/New_York")),
+            next("2026-11-01T04:30:00Z", "America/New_York")
+        )
+    }
+
+    @Test
+    fun utcMidnightIsTheNextDayAtZero() {
+        assertEquals(
+            ZonedDateTime.of(2026, 11, 28, 0, 0, 5, 0, ZoneId.of("UTC")),
+            next("2026-11-27T10:15:30Z", "UTC")
+        )
+    }
 }

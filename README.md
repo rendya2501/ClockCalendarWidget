@@ -1,5 +1,6 @@
 # ClockCalendarWidget
 
+[![CI](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml/badge.svg)](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml)
 アナログ時計(秒針あり)と月カレンダーを1枚にしたAndroidホーム画面ウィジェット。広告・課金・権限なし。
 
 - 最低Android 12 (API 31)
