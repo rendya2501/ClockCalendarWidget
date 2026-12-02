@@ -91,7 +91,7 @@ object ClockFace {
         val numberShift = -(paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2f
         for (n in 1..12) {
             val angle = Math.toRadians(n * 30.0 - 90.0)
-            val rad = if (n == 10 ) NUMBER_RADIUS_TEN else NUMBER_RADIUS
+            val rad = if (n == 10) NUMBER_RADIUS_TEN else NUMBER_RADIUS
             val x = r + (r * rad * cos(angle)).toFloat()
             val y = r + (r * rad * sin(angle)).toFloat() + numberShift
             canvas.drawText(n.toString(), x, y, paint)

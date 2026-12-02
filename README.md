@@ -1,12 +1,18 @@
 # ClockCalendarWidget
 
-[![CI](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml/badge.svg)](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml)  
+[![CI](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml/badge.svg)](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml)
+
+![ウィジェットの見た目](docs/images/widget.png)
+
 アナログ時計(秒針あり)と月カレンダーを1枚にしたAndroidホーム画面ウィジェット。広告・課金・権限なし。
+
+## 特徴
 
 - 最低Android 12 (API 31)
 - 時計の部分をタップすると時計アプリ、カレンダーの部分をタップするとカレンダーアプリを起動(開くアプリは設定で変更可)
 - ウィジェットを長押しして、タイムゾーン、テーマ、デジタル時計の有無などを変更可
 - カレンダーは常に6週表示。前月末・翌月初は薄く表示
+- 日本のタイムゾーンのときは、祝日を赤く表示(ネットや権限は使わず、アプリの中で計算)
 
 ## インストール
 
@@ -35,67 +41,16 @@
 
 日付が変わると、カレンダーは数分以内に切り替わります(別のタイムゾーンを選んだ場合は、その地域の0時に切り替わります)。省電力のため、正確な時刻のアラームは使っていないので、数分ずれることがあります。
 
-## リリース手順(開発者向け)
+## 祝日の表示について
 
-リリースはGitHub Actionsの手動実行で行います。タグの作成、APKのビルド、Releaseへの添付まで自動です。
+祝日は、ネットや権限を使わず、アプリの中で計算しています。
 
-1. GitHubの Actions → **Build and Release APK** → **Run workflow**
-2. バージョンアップの種類を選んで実行
-    - `patch`: 不具合修正・見た目の微調整 (1.0.2 → 1.0.3)
-    - `minor`: 機能追加 (1.0.2 → 1.1.0)
-    - `major`: 大きな作り直し (1.0.2 → 2.0.0)
-3. 実行画面の Summary で、現在のバージョンと更新後のバージョンを確認
-4. 問題なければ **Review deployments** → `release` にチェック → **Approve and deploy**
-   (違っていれば **Reject** してやり直す)
+- 対象は2000〜2099年です。範囲の外の年は、祝日として表示しません。
+- 内閣府が公開している「国民の祝日」のデータ(2000年から、公開されている最新の年まで)と全日付が一致することを、単体テストで確認しています。
+- 春分の日・秋分の日は、計算式で求めています。実際の日付は国立天文台が毎年2月に翌年分を発表するので、発表前の年は予測です。
+- 法律が変わったときは、アプリの更新で対応します。
 
-### バージョンの決まり方
+## 開発者向け
 
-- `versionName`: 最新の `vX.Y.Z` タグから自動で計算(タグがなければ 1.0.0 が起点)
-- `versionCode`: Actionsの実行番号 + 1(自動)
-- 一度出したタグやAPKは作り直さない。直したいときは新しいバージョンを切る
-
-### 初回設定(最初の1回だけ)
-
-**1. 署名キーをSecretsに登録する**
-
-Settings → Secrets and variables → Actions に次の4つを登録します。未登録だとワークフローは失敗します。
-
-| 名前 | 内容 |
-|---|---|
-| `KEYSTORE_BASE64` | keystoreファイルをBase64にした文字列 |
-| `KEYSTORE_PASSWORD` | keystoreのパスワード |
-| `KEY_ALIAS` | キーのエイリアス |
-| `KEY_PASSWORD` | キーのパスワード |
-
-Base64への変換:
-
-```powershell
-# Windows (PowerShell)
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("release.jks")) | Set-Clipboard
-```
-
-```bash
-# Linux
-base64 -w0 release.jks
-```
-
-署名キーを変えると、入れ替え前のアプリに上書きインストールできなくなります(アンインストールが必要)。
-同じキーを使い続け、バックアップを必ず取ってください。keystoreファイルはリポジトリに入れないこと。
-
-**2. Environment `release` を作る**
-
-Settings → Environments → New environment → 名前を `release` にして作成 →
-**Required reviewers** に自分を追加します。「Prevent self-review」はオフのままにします(自分で承認するため)。
-
-## 開発
-
-- **テスト**: `./gradlew :app:testDebugUnitTest`(週の並び、0時の計算、祝日、都市コードなど、純粋な計算が対象)
-- **CI**: pushとプルリクエストのたびに、テストとデバッグAPKのビルドが走ります(`.github/workflows/ci.yml`)。Actionsの成果物から、デバッグAPKをダウンロードして試せます
-- **依存の更新**: Dependabotが、GitHub ActionsとGradleの更新を、毎週プルリクエストにします(`.github/dependabot.yml`)
-- **祝日の計算**: `JapaneseHolidays.kt`。内閣府の公式データ(2000〜2027年)と全日付が一致することを、単体テストで確認しています。毎年2月に翌年分が発表されたら、`app/src/test/resources/japanese_holidays_2000_2027.txt` を更新して、テストが通るか確かめてください
-
-## ローカルビルド
-
-Android Studioの Build メニュー、または `./gradlew assembleRelease` でAPKを作れます。
-署名キーを設定していないときはデバッグ署名、バージョンは `1.0.0` になります。動作確認用で、配布には使いません。
-デバッグ署名のアプリの上に、ReleaseのAPKは上書きインストールできません(署名が違うため)。
+- [開発メモ](docs/DEVELOPMENT.md): コードの構成、テスト、CI、祝日データの毎年の更新、画像・アイコンの差し替え
+- [リリース手順](docs/RELEASING.md): APKの公開と、初回の設定(署名キー・承認の設定)

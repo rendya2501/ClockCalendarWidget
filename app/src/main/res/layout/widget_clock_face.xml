@@ -51,7 +51,7 @@
                 android:layout_weight="35" />
 
             <!-- 枠(板)の大きさ=文字の大きさ。枠に収まる最大の大きさに自動で調整される。
-                 板の色と文字の色はテーマに合わせてコードから指定する -->
+                 板の色(digital_plate.xml)と文字の色は、テーマに関係なく固定(文字盤は常に白のため) -->
             <TextClock
                 android:id="@+id/digital_clock"
                 android:layout_width="0dp"

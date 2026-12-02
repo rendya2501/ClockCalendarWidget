@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- アプリのアイコン(前景)。左に文字盤、右にカレンダー。アダプティブアイコンの安全域(中央の直径66)に収めてある -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,31 +8,48 @@
     <!-- 文字盤 -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M24,54 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0 z" />
+        android:pathData="M21,54 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 z" />
     <!-- 12 / 3 / 6 / 9 の目盛り -->
     <path
-        android:pathData="M54,26.5 L54,31 M81.5,54 L77,54 M54,81.5 L54,77 M26.5,54 L31,54"
         android:strokeColor="#111111"
         android:strokeLineCap="round"
-        android:strokeWidth="2.2" />
-    <!-- 時針・分針 -->
+        android:strokeWidth="1.7"
+        android:pathData="M41,35.4 L41,38.8 M59.6,54 L56.2,54 M41,72.6 L41,69.2 M22.4,54 L25.8,54" />
+    <!-- 時針 -->
     <path
-        android:pathData="M54,54 L43.35,46.54"
         android:strokeColor="#111111"
         android:strokeLineCap="round"
-        android:strokeWidth="3.2" />
+        android:strokeWidth="2.7"
+        android:pathData="M41,54 L32.97,48.38" />
+    <!-- 分針 -->
     <path
-        android:pathData="M54,54 L72.19,43.5"
         android:strokeColor="#111111"
         android:strokeLineCap="round"
-        android:strokeWidth="2.6" />
+        android:strokeWidth="2.2"
+        android:pathData="M41,54 L51.7,44.36" />
     <!-- 秒針(赤) -->
     <path
-        android:pathData="M51,48.8 L65,73.05"
         android:strokeColor="#E5383B"
         android:strokeLineCap="round"
-        android:strokeWidth="1.2" />
+        android:strokeWidth="1.0"
+        android:pathData="M39.77,50.62 L46.47,69.04" />
+    <!-- 中心 -->
     <path
         android:fillColor="#111111"
-        android:pathData="M52,54 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 z" />
+        android:pathData="M39.3,54 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 z" />
+    <!-- カレンダーの日付(点) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.85"
+        android:pathData="M65.55,42 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M71.45,42 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M77.35,42 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M83.25,42 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M65.55,47.9 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M77.35,47.9 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M83.25,47.9 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M65.55,53.8 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M71.45,53.8 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M77.35,53.8 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M83.25,53.8 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M65.55,59.7 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M71.45,59.7 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M77.35,59.7 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M83.25,59.7 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M65.55,65.6 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M71.45,65.6 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M77.35,65.6 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z M83.25,65.6 a1.45,1.45 0 1,0 2.9,0 a1.45,1.45 0 1,0 -2.9,0 z" />
+    <!-- 今日(赤い丸) -->
+    <path
+        android:fillColor="#E5383B"
+        android:pathData="M69.9,47.9 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z" />
+    <!-- カレンダーの見出し(赤い線) -->
+    <path
+        android:strokeColor="#E5383B"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6"
+        android:pathData="M64.5,35.8 L87.2,35.8" />
 </vector>

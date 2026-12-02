@@ -10,7 +10,7 @@ class JapaneseHolidaysTest {
 
     /** 内閣府のCSVから取り出した、年ごとの祝日(src/test/resources) */
     private fun official(): Map<Int, Set<LocalDate>> {
-        val text = javaClass.getResourceAsStream("/japanese_holidays_2000_2027.txt")!!
+        val text = javaClass.getResourceAsStream("/japanese_holidays.txt")!!
             .bufferedReader(Charsets.UTF_8).readText()
         return text.lineSequence()
             .map { it.trim() }
@@ -26,9 +26,10 @@ class JapaneseHolidaysTest {
     }
 
     @Test
-    fun matchesOfficialCabinetOfficeDataFor2000To2027() {
+    fun matchesOfficialCabinetOfficeData() {
         val data = official()
-        assertEquals((2000..2027).toList(), data.keys.sorted())
+        // 2000年から、途中の抜けなく並んでいること(翌年分を足すときは、行を足すだけでよい)
+        assertEquals((2000..data.keys.max()).toList(), data.keys.sorted())
         for ((year, expected) in data) {
             val actual = JapaneseHolidays.holidaysOf(year)
             val missing = (expected - actual).sorted()

@@ -86,17 +86,24 @@ class ClockCalendarWidget : AppWidgetProvider() {
             val layout = if (config.swapPositions) R.layout.widget_calendar_clock else R.layout.widget_clock_calendar
             val views = RemoteViews(context.packageName, layout)
 
-            // 文字盤とカレンダーはCanvasで描いた画像
+            applyClock(context, views, config, palette)
+            applyCalendar(views, config, palette)
+            applyBackground(views, config, palette)
+            applyAlarmBell(context, views, config)
+            applyTapTargets(context, views, id, config)
+
+            manager.updateAppWidget(id, views)
+
+            // このウィジェットの地域で、次に日付が変わる時刻に更新する(更新のたびに予約し直す)
+            scheduleMidnightUpdate(context, id, config.zone)
+        }
+
+        /** 時計の部分: 文字盤、秒針、針のタイムゾーン、デジタル時計 */
+        private fun applyClock(context: Context, views: RemoteViews, config: WidgetConfig, palette: Palette) {
+            // 文字盤はCanvasで描いた画像
             views.setIcon(
                 R.id.analog_clock, "setDial",
                 Icon.createWithBitmap(ClockFace.createDial(context, config.label, palette.dialRing))
-            )
-            // 日本のタイムゾーンのときだけ、祝日を赤く描く
-            val isHoliday: (LocalDate) -> Boolean =
-                if (config.usesJapaneseHolidays) JapaneseHolidays::isHoliday else { _ -> false }
-            views.setImageViewBitmap(
-                R.id.calendar_image,
-                CalendarRenderer.render(LocalDate.now(config.zone), config.mondayStart, palette, isHoliday)
             )
 
             // 秒針。オフのときは外す(オンのときも毎回指定して、オフからオンへ戻せるようにする)
@@ -107,42 +114,53 @@ class ClockCalendarWidget : AppWidgetProvider() {
             }
             views.setIcon(R.id.analog_clock, "setSecondHand", secondHand)
 
-            // 背景の濃さ。背景の形(角丸)はそのままに、色の透明度だけを変える
-            val alpha = (255 * config.backgroundPercent / 100f).roundToInt()
-            views.setColorStateList(
-                R.id.root, "setBackgroundTintList",
-                ColorStateList.valueOf(withAlpha(palette.background, alpha))
-            )
+            // 針のタイムゾーン。null なら端末の設定に従う
+            // (設定を「端末に従う」へ戻したときに前の値が残らないよう、nullでも必ず指定する)
+            views.setString(R.id.analog_clock, "setTimeZone", config.timeZoneId)
 
             // デジタル時計(文字盤の中)。表示のオン/オフと、針と同じタイムゾーン
             // (板は文字盤と同じ白で、テーマに関係なく共通)
             views.setViewVisibility(R.id.digital_clock, if (config.showDigital) View.VISIBLE else View.GONE)
             views.setString(R.id.digital_clock, "setTimeZone", config.timeZoneId)
 
-            // アラームのベル。表示設定がオンで、次のアラームが設定されているときだけ表示する
+            // デジタル時計とベルの位置・大きさは、レイアウト側で文字盤に対する比率として決めてある
+            // (ウィジェットの大きさを推定して計算する必要はない)
+        }
+
+        /** カレンダーの部分: Canvasで描いた画像。日本のタイムゾーンのときだけ、祝日を赤く描く */
+        private fun applyCalendar(views: RemoteViews, config: WidgetConfig, palette: Palette) {
+            val isHoliday: (LocalDate) -> Boolean =
+                if (config.usesJapaneseHolidays) JapaneseHolidays::isHoliday else { _ -> false }
+            views.setImageViewBitmap(
+                R.id.calendar_image,
+                CalendarRenderer.render(LocalDate.now(config.zone), config.mondayStart, palette, isHoliday)
+            )
+        }
+
+        /** 背景の濃さ。背景の形(角丸)はそのままに、色の透明度だけを変える */
+        private fun applyBackground(views: RemoteViews, config: WidgetConfig, palette: Palette) {
+            val alpha = (255 * config.backgroundPercent / 100f).roundToInt()
+            views.setColorStateList(
+                R.id.root, "setBackgroundTintList",
+                ColorStateList.valueOf(withAlpha(palette.background, alpha))
+            )
+        }
+
+        /** アラームのベル。表示設定がオンで、次のアラームが設定されているときだけ表示する */
+        private fun applyAlarmBell(context: Context, views: RemoteViews, config: WidgetConfig) {
             val hasAlarm = config.showAlarm &&
                     context.getSystemService(AlarmManager::class.java)?.nextAlarmClock != null
             views.setViewVisibility(R.id.alarm_icon, if (hasAlarm) View.VISIBLE else View.GONE)
+        }
 
-            // デジタル時計とベルの位置・大きさは、レイアウト側で文字盤に対する比率として決めてある
-            // (ウィジェットの大きさを推定して計算する必要はない)
-
-            // 針のタイムゾーン。null なら端末の設定に従う
-            // (設定を「端末に従う」へ戻したときに前の値が残らないよう、nullでも必ず指定する)
-            views.setString(R.id.analog_clock, "setTimeZone", config.timeZoneId)
-
-            // 時計の部分は時計アプリ、カレンダーの部分はカレンダーアプリを起動する
+        /** タップしたときの動き。時計の部分は時計アプリ、カレンダーの部分はカレンダーアプリを起動する */
+        private fun applyTapTargets(context: Context, views: RemoteViews, id: Int, config: WidgetConfig) {
             val clockPi = launchPendingIntent(context, id * 2, config.clockApp, ::defaultClockIntent)
             val calendarPi = launchPendingIntent(context, id * 2 + 1, config.calendarApp, ::defaultCalendarIntent)
             views.setOnClickPendingIntent(R.id.root, clockPi)
             views.setOnClickPendingIntent(R.id.analog_clock, clockPi)
             views.setOnClickPendingIntent(R.id.digital_area, clockPi)
             views.setOnClickPendingIntent(R.id.calendar_image, calendarPi)
-
-            manager.updateAppWidget(id, views)
-
-            // このウィジェットの地域で、次に日付が変わる時刻に更新する(更新のたびに予約し直す)
-            scheduleMidnightUpdate(context, id, config.zone)
         }
 
         private fun midnightPendingIntent(context: Context, id: Int, flag: Int): PendingIntent? {

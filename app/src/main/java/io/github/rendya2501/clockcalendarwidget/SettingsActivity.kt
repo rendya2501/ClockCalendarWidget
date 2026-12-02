@@ -1,20 +1,12 @@
 package io.github.rendya2501.clockcalendarwidget
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
 import android.view.WindowInsets
-import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.CheckedTextView
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.Switch
@@ -24,7 +16,8 @@ import java.time.ZoneId
 
 /**
  * ウィジェットを長押しして開く設定画面(Android 12以降の「再設定」)。
- * 都市(タイムゾーン) / 表示(テーマ・デジタル時計・都市コード・秒針・週の始まり・左右の並び・背景の濃さ) / タップしたときに開くアプリ を設定する。
+ * 都市(タイムゾーン) / 表示(テーマ・デジタル時計・アラームのベル・祝日・都市コード・秒針・週の始まり・左右の並び・背景の濃さ) /
+ * タップしたときに開くアプリ を設定する。
  */
 class SettingsActivity : Activity() {
 
@@ -36,19 +29,6 @@ class SettingsActivity : Activity() {
     }
 
     private data class AppEntry(val label: String, val packageName: String)
-
-    /**
-     * 選択画面(都市・アプリ共通)の1行。
-     * value が null のものは「既定」(都市なら「端末の設定に従う」)。
-     * pinned の行は、一覧の外(検索欄の下)に固定して、スクロールや検索で動かないようにする。
-     * searchKey は、画面に出ない検索用の文字(英語の都市名やパッケージ名など)。
-     */
-    private data class PickerItem(
-        val value: String?,
-        val title: String,
-        val searchKey: String = "",
-        val pinned: Boolean = false,
-    )
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var appliedTheme = ThemeMode.SYSTEM   // この画面にいま適用しているテーマ
@@ -78,9 +58,36 @@ class SettingsActivity : Activity() {
             AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
-        // 設定画面の色も、ウィジェットのテーマ(ダーク/ライト/端末に従う)に合わせる。
-        // テーマはウィンドウができる前に決める必要があるので、super.onCreate の前に適用する。
-        // 画面を作り直した直後(テーマ切り替え・画面回転)は、選びかけの値を引き継ぐ。
+        applyWindowTheme(savedInstanceState)   // ウィンドウができる前に決める必要があるので、super.onCreate の前に呼ぶ
+        super.onCreate(savedInstanceState)
+
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            finish()
+            return
+        }
+        // 保存せずに戻ったときは「キャンセル」として返す
+        setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+
+        setContentView(R.layout.activity_settings)
+        applyInsets()
+        bindViews()
+
+        zoneItems = buildZoneItems()
+        apps = loadApps()
+
+        val config = WidgetPrefs.load(this, appWidgetId)
+        setUpZone(config, savedInstanceState)
+        setUpDisplay(config, savedInstanceState)
+        setUpTapTargets(config, savedInstanceState)
+
+        requireViewById<Button>(R.id.button_save).setOnClickListener { save() }
+    }
+
+    /**
+     * 設定画面の色も、ウィジェットのテーマ(ダーク/ライト/端末に従う)に合わせる。
+     * 画面を作り直した直後(テーマ切り替え・画面回転)は、選びかけの値を引き継ぐ。
+     */
+    private fun applyWindowTheme(savedInstanceState: Bundle?) {
         val savedTheme = savedInstanceState?.getString(STATE_THEME)
             ?.let { name -> runCatching { ThemeMode.valueOf(name) }.getOrNull() }
         appliedTheme = savedTheme
@@ -93,18 +100,9 @@ class SettingsActivity : Activity() {
                 ThemeMode.SYSTEM -> R.style.Theme_ClockCalendarWidget_Settings
             }
         )
-        super.onCreate(savedInstanceState)
+    }
 
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-            finish()
-            return
-        }
-        // 保存せずに戻ったときは「キャンセル」として返す
-        setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
-
-        setContentView(R.layout.activity_settings)
-        applyInsets()
-
+    private fun bindViews() {
         zoneRow = requireViewById<TextView>(R.id.zone_row)
         radioTheme = requireViewById<RadioGroup>(R.id.radio_theme)
         switchDigital = requireViewById<Switch>(R.id.switch_digital)
@@ -118,13 +116,10 @@ class SettingsActivity : Activity() {
         seekBackground = requireViewById<SeekBar>(R.id.seek_background)
         clockRow = requireViewById<TextView>(R.id.tap_clock_row)
         calendarRow = requireViewById<TextView>(R.id.tap_calendar_row)
+    }
 
-        zoneItems = buildZoneItems()
-        apps = loadApps()
-
-        val config = WidgetPrefs.load(this, appWidgetId)
-
-        // ---- 都市(タイムゾーン) ----
+    // ---- 都市(タイムゾーン) ----
+    private fun setUpZone(config: WidgetConfig, savedInstanceState: Bundle?) {
         selectedZoneId = if (savedInstanceState != null) {
             savedInstanceState.getString(STATE_ZONE)
         } else {
@@ -132,8 +127,10 @@ class SettingsActivity : Activity() {
         }
         updateZoneRow()
         zoneRow.setOnClickListener { showZonePicker() }
+    }
 
-        // ---- 表示 ----
+    // ---- 表示 ----
+    private fun setUpDisplay(config: WidgetConfig, savedInstanceState: Bundle?) {
         radioTheme.check(
             when (config.theme) {
                 ThemeMode.DARK -> R.id.radio_theme_dark
@@ -158,8 +155,10 @@ class SettingsActivity : Activity() {
         })
         seekBackground.progress = config.backgroundPercent
         updateBackgroundLabel(config.backgroundPercent)
+    }
 
-        // ---- タップしたときの動き(既定 / 何もしない / アプリ) ----
+    // ---- タップしたときの動き(既定 / 何もしない / アプリ) ----
+    private fun setUpTapTargets(config: WidgetConfig, savedInstanceState: Bundle?) {
         if (savedInstanceState != null) {
             clockTap = savedInstanceState.getString(STATE_CLOCK_TAP)
             calendarTap = savedInstanceState.getString(STATE_CALENDAR_TAP)
@@ -180,8 +179,6 @@ class SettingsActivity : Activity() {
                 updateTapRows()
             }
         }
-
-        requireViewById<Button>(R.id.button_save).setOnClickListener { save() }
     }
 
     /** テーマの選択が、いまの画面のテーマと違うものになったら、画面を作り直して色を変える */
@@ -256,110 +253,6 @@ class SettingsActivity : Activity() {
             selectedZoneId = it
             updateZoneRow()
         }
-    }
-
-    /**
-     * 都市・アプリで共通の選択画面。上に検索欄、その下に固定する行、その下に一覧、下にキャンセルボタン。
-     * 選択中の行にはチェックが付く。
-     * 固定する行(pinned。「既定」「何もしない」など)は一覧の外に置くので、スクロールしても、検索しても動かない。
-     * 検索は、画面に見える名前に含まれる文字で探す。画面に出ないパッケージ名やIDは、3文字以上のときだけ、
-     * 名前でヒットしたものの後ろに足す(「q」と打っただけで、名前に関係ないものが出ないように)。
-     * @param selected いま選ばれている value(null = 既定)
-     */
-    private fun showPicker(
-        title: String,
-        searchHint: String,
-        items: List<PickerItem>,
-        selected: String?,
-        onPicked: (String?) -> Unit,
-    ) {
-        val view = layoutInflater.inflate(R.layout.dialog_zone_picker, null)
-        val search = view.requireViewById<EditText>(R.id.picker_search)
-        val pinnedGroup = view.requireViewById<LinearLayout>(R.id.picker_pinned_group)
-        val pinnedBox = view.requireViewById<LinearLayout>(R.id.picker_pinned)
-        val list = view.requireViewById<ListView>(R.id.picker_list)
-        search.hint = searchHint
-        list.choiceMode = ListView.CHOICE_MODE_SINGLE
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(view)
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-
-        val pinned = items.filter { it.pinned }
-        val scrolling = items.filter { !it.pinned }
-
-        val density = resources.displayMetrics.density
-        fun dp(value: Int) = (value * density).toInt()
-        val pinnedRowHeight = 40   // 固定する行の高さ(dp)。標準の約48dpより細くして、一覧に高さを回す
-
-        // 固定する行
-        pinnedGroup.visibility = if (pinned.isEmpty()) View.GONE else View.VISIBLE
-        pinned.forEach { item ->
-            val row = layoutInflater.inflate(android.R.layout.simple_list_item_checked, pinnedBox, false) as CheckedTextView
-            row.text = item.title
-            row.isChecked = item.value == selected
-            row.minHeight = dp(pinnedRowHeight)
-            row.minimumHeight = dp(pinnedRowHeight)
-            row.setOnClickListener {
-                onPicked(item.value)
-                dialog.dismiss()
-            }
-            pinnedBox.addView(row)
-        }
-
-        // キーボードが出ている間は、固定する行を隠して、一覧に高さを回す(隠すのは、検索中は選ばないと割り切っているため)。
-        // 一覧の高さは、固定する行があるときは、その分だけ縮める。
-        var imeVisible = false
-        fun applyLayout() {
-            val listHeight = if (imeVisible) 144 else 320 - pinnedRowHeight * pinned.size
-            list.layoutParams = list.layoutParams.apply { height = dp(listHeight) }
-            pinnedGroup.visibility = if (pinned.isEmpty() || imeVisible) View.GONE else View.VISIBLE
-        }
-        applyLayout()
-        dialog.setOnShowListener {
-            val decor = dialog.window?.decorView ?: return@setOnShowListener
-            decor.setOnApplyWindowInsetsListener { v, insets ->
-                val visible = insets.isVisible(WindowInsets.Type.ime())
-                if (visible != imeVisible) {
-                    imeVisible = visible
-                    applyLayout()
-                }
-                v.onApplyWindowInsets(insets)
-            }
-            decor.requestApplyInsets()
-        }
-
-        var shown: List<PickerItem> = scrolling
-
-        fun render(query: String) {
-            val q = query.trim().lowercase()
-            shown = if (q.isEmpty()) {
-                scrolling
-            } else {
-                val (byName, others) = scrolling.partition { it.title.lowercase().contains(q) }
-                byName + if (q.length >= 3) others.filter { it.searchKey.contains(q) } else emptyList()
-            }
-            list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_checked, shown.map { it.title })
-            val checked = shown.indexOfFirst { it.value == selected }
-            if (checked >= 0) {
-                list.setItemChecked(checked, true)
-                list.setSelection(checked)   // 選択中の行が見える位置までスクロール
-            }
-        }
-
-        render("")
-        search.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) = render(s?.toString().orEmpty())
-        })
-        list.setOnItemClickListener { _, _, position, _ ->
-            onPicked(shown[position].value)
-            dialog.dismiss()
-        }
-        dialog.show()
     }
 
     private fun updateBackgroundLabel(percent: Int) {

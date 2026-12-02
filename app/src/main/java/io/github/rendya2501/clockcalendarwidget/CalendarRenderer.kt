@@ -29,7 +29,6 @@ object CalendarRenderer {
     private const val DATE_SIZE = 35f
     private const val TODAY_RADIUS = 27f
 
-
     fun render(
         today: LocalDate = LocalDate.now(),
         mondayStart: Boolean = false,

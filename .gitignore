@@ -11,3 +11,5 @@ captures/
 
 # Release APKs
 app/release/
+
+.kotlin/
