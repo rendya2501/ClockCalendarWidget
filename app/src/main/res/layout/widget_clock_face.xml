@@ -7,8 +7,8 @@
   アナログ時計(文字盤)の4辺にぴったり合わせて、重ねる部品の枠(digital_area)を置く。
   枠の中は文字盤の幅・高さに対する比率だけで位置と大きさが決まるので、
   ウィジェットの大きさが変わっても、都市名(TYO)と同じように文字盤と一緒に拡大縮小する。
-    縦: 上から 57(空き) : 12(デジタル時計) : 2(空き) : 8(ベル) : 21(空き)  = 100
-    横: デジタル時計は 35 : 30 : 35、ベルは 46 : 8 : 46
+    縦: 上から 55(空き) : 14(デジタル時計) : 2(空き) : 8(ベル) : 21(空き) = 100
+    横: デジタル時計は 33 : 34 : 33、ベルは 46 : 8 : 46
 -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -37,18 +37,18 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="57" />
+            android:layout_weight="55" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="12"
+            android:layout_weight="14"
             android:orientation="horizontal">
 
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="35" />
+                android:layout_weight="33" />
 
             <!-- 枠(板)の大きさ=文字の大きさ。枠に収まる最大の大きさに自動で調整される。
                  板の色(digital_plate.xml)と文字の色は、テーマに関係なく固定(文字盤は常に白のため) -->
@@ -56,7 +56,7 @@
                 android:id="@+id/digital_clock"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="30"
+                android:layout_weight="34"
                 android:autoSizeMaxTextSize="40sp"
                 android:autoSizeMinTextSize="4sp"
                 android:autoSizeStepGranularity="0.5sp"
@@ -75,7 +75,7 @@
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="35" />
+                android:layout_weight="33" />
         </LinearLayout>
 
         <FrameLayout
