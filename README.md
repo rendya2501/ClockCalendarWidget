@@ -3,8 +3,8 @@
 [![CI](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml/badge.svg)](https://github.com/rendya2501/ClockCalendarWidget/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="docs/images/widget_homescreen.png" alt="ホーム画面での表示" height="480" />
-  <img src="docs/images/widget_menu.png" alt="ウィジェットの追加画面" height="480" />
+  <img src="docs/images/widget_homescreen.png" alt="ホーム画面での表示" height="800" />
+  <img src="docs/images/widget_menu.png" alt="ウィジェットの追加画面" height="800" />
 </p>
 
 アナログ時計(秒針あり)と月カレンダーを1枚にしたAndroidホーム画面ウィジェット。広告・課金・権限なし。
