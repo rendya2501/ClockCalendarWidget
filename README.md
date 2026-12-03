@@ -53,4 +53,9 @@
 ## 開発者向け
 
 - [開発メモ](docs/DEVELOPMENT.md): コードの構成、テスト、CI、祝日データの毎年の更新、画像・アイコンの差し替え
-- [リリース手順](docs/RELEASING.md): APKの公開と、初回の設定(署名キー・承認の設定)
+- [リリース手順](docs/RELEASING.md): APKの公開と、初回の設定(署名キー・承認の設定)  
+- [AGENTS.md](AGENTS.md): AIコーディングエージェント向けの作業ルール
+
+## ライセンス
+
+[MIT License](LICENSE)
