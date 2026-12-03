@@ -53,7 +53,7 @@ Dependabotが、GitHub ActionsとGradleの更新を、毎週プルリクエス�
 
 毎年2月ごろ、内閣府のCSVに翌年分が載ったら、次の手順で確かめます。コードの変更は要りません。
 
-1. `japanese_holidays.txt` の最後の行の後ろで改行して、翌年の1行(`2028 1/1 1/10 ...` の形)を足す
+1. `japanese_holidays.txt` の最後の空行に、翌年の1行(`2028 1/1 1/10 ...` の形)を足す(ファイルの最後は改行で終わっています)
 2. `./gradlew :app:testDebugUnitTest` を実行する
 3. 落ちたら、春分・秋分の近似式が公式の日付とずれたか、祝日法が変わったということです。`JapaneseHolidays.kt` を直します
 
@@ -79,6 +79,6 @@ Android Studioの Build メニュー、または `./gradlew assembleRelease` で
 署名キーを設定していないときはデバッグ署名、バージョンは `1.0.0` になります。動作確認用で、配布には使いません。
 デバッグ署名のアプリの上に、ReleaseのAPKは上書きインストールできません(署名が違うため)。
 
-## 今後の課題
+## ビルドの構成
 
-- `gradle.properties` に、AGP 9 への移行用の古い設定(`android.newDsl=false`、`android.builtInKotlin=false` など)が残っています。ビルドのたびに「AGP 10 で廃止予定」と警告が出ます。AGP 10 に上げるときに整理します。
+- KotlinはAGP 9の組み込みサポートを使っています。`org.jetbrains.kotlin.android` プラグインは使いません。Kotlinのバージョンは、AGPが決めます(AGP 9.5まで2.2.10、9.6からは既定が2.4.20)。

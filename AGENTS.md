@@ -45,6 +45,7 @@ CI(`.github/workflows/ci.yml`)も、同じ内容を走らせます。実機が�
 - **改行**: リポジトリの中身はLFです。`scripts/*.sh` と `gradlew` をCRLFにしないでください(LinuxのCIで動かなくなります)。
 - **コミットしないもの**: APK、署名キー(`*.jks`、`*.keystore`)、`local.properties`、`.kotlin/`、`build/`。
 - **リリース**: GitHub Actionsの手動実行で行います([docs/RELEASING.md](docs/RELEASING.md))。タグやバージョンは手で作りません。`versionName` は最新のタグから自動で決まります。
-- **`gradle.properties`**: 古いAGP設定(`android.newDsl=false` など)は、AGP 10 へ上げるときの課題です。頼まれるまで触りません。
+- **Kotlin**: AGP 9 の組み込みサポートを使っています。`org.jetbrains.kotlin.android` プラグインを足し直さないでください。Kotlinのバージョンは、AGPが決めます。
+- **ファイルの末尾**: すべてのテキストファイルは、最後を改行1つで終えます(`.editorconfig` で指定しています)。
 - **見た目を変えたとき**: `app/src/main/res/drawable-nodpi/widget_preview.png` と `docs/images/widget.png` も差し替えます。
 - **言葉**: コードのコメントとドキュメントは日本語、識別子は英語です。READMEは使う人向け、開発者向けの内容は `docs/` に書きます。
