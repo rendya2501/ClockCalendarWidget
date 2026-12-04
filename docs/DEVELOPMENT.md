@@ -30,6 +30,30 @@
 
 結果のレポートは `app/build/reports/tests/testDebugUnitTest/index.html` にできます。
 
+## 実機での確認
+
+画面や RemoteViews は、単体テストでは確かめられません。描画や設定画面を変えたとき、リリースの前には、実機で次を確かめます。
+
+**配置と設定**
+
+- [ ] ウィジェットを置くと設定画面が開き、保存すると配置される
+- [ ] 設定を変えて保存すると、見た目に反映される(テーマ、デジタル時計、秒針、都市コード、週の始まり、左右の入れ替え、背景の濃さ、祝日、アラームのベル)
+- [ ] 設定画面を開き直すと、保存した値が出る。画面を回転しても、選びかけの値が残る
+- [ ] ウィジェットを2つ置くと、別々の設定を持てる。削除すると、そのウィジェットの設定も消える
+- [ ] ウィジェットの大きさを変えても、表示が崩れない
+
+**時計と日付**
+
+- [ ] 都市を選ぶと、針・デジタル時計・都市コード・日付が、その都市のものになる。「端末に従う」へ戻せる
+- [ ] 0時を過ぎると、カレンダーの日付が変わる。端末の日付・時刻・タイムゾーンを変えたときも追従する
+- [ ] 端末を再起動しても、表示と0時の更新が続く
+- [ ] 次のアラームを設定するとベルが出て、消すと消える
+
+**タップと見た目**
+
+- [ ] 時計の部分で時計アプリ、カレンダーの部分でカレンダーアプリが開く。「何もしない」や、指定したアプリも動く
+- [ ] ダーク・ライト・端末に従う、のどれでも、ウィジェットと設定画面の色が合う
+
 ## CI
 
 pushとプルリクエストのたびに、`.github/workflows/ci.yml` が次の順で走ります。
@@ -38,6 +62,8 @@ pushとプルリクエストのたびに、`.github/workflows/ci.yml` が次の�
 2. 単体テスト
 3. デバッグAPKのビルド
 4. Lint(結果は参考です。失敗しても全体は止めません。品質の関門にしたくなったら、`continue-on-error: true` を外します)
+
+CIは、リリースのビルド(`assembleRelease`)を走らせません。リリースのビルドは、リリースのワークフローで初めて動きます。手元では `./gradlew assembleRelease` で確かめられます。
 
 Actionsの成果物の `debug-apk` から、デバッグAPKをダウンロードして試せます。`reports` にはテストとLintのレポートが入ります。READMEのバッジで、masterのCIの成否が分かります。
 
@@ -81,4 +107,12 @@ Android Studioの Build メニュー、または `./gradlew assembleRelease` で
 
 ## ビルドの構成
 
-- KotlinはAGP 9の組み込みサポートを使っています。`org.jetbrains.kotlin.android` プラグインは使いません。Kotlinのバージョンは、AGPが決めます(AGP 9.5まで2.2.10、9.6からは既定が2.4.20)。
+- AGP 9 の新しいDSLと、組み込みのKotlinを使っています。`org.jetbrains.kotlin.android` プラグインは使いません。AGP 9 へ上げたときに残る古い設定(`android.newDsl=false` など)は、`gradle.properties` に残していません。
+- Kotlinのバージョンは、AGPが決めます(AGP 9.5まで2.2.10、9.6からは既定が2.4.20)。
+- `gradle/gradle-daemon-jvm.properties` で、Gradleを動かすJDKに21(JetBrains)を指定しています。CIは Temurin 17 をセットアップし、実行ログにJDKを取得する様子はありません。アプリのコードのJavaは17を指定しています。
+- すべてのテキストファイルは、最後を改行1つで終えます(`.editorconfig`)。
+
+## 今後の課題
+
+- Gradleを実行するたびに「Deprecated Gradle features were used in this build, making it incompatible with Gradle 10」と出ます。中身は「`Configuration.setVisible(boolean)` が非推奨で、Gradle 11 で削除予定」の1件だけです。呼んでいるのは、AGPに組み込まれたKotlin Gradleプラグイン(AGP 9.5の既定は2.2.10)で、このプロジェクトのスクリプトではありません(`--warning-mode all` と `"-Dorg.gradle.deprecation.trace=true"` で確認しました。PowerShellでは、`-D` で始まる指定を引用符で囲みます)。動作には影響しません。AGPを上げてKotlinが新しくなったときに、消えるかを確かめます。
+- CIの `sdkmanager` が「非推奨(Android CLI を使う)」と警告します。いまは動いています。
