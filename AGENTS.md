@@ -4,7 +4,7 @@ AIコーディングエージェント向けの、このリポジトリでの作
 
 ## このプロジェクト
 
-- アナログ時計とカレンダーを1枚にしたAndroidホーム画面ウィジェット(Kotlin、minSdk 31、compileSdk 35、JDK 17)。モジュールは `app` だけです。
+- アナログ時計とカレンダーを1枚にしたAndroidホーム画面ウィジェット(Kotlin、minSdk 31、compileSdk 35、Javaは17)。モジュールは `app` だけです。
 - 設定はウィジェットごとに保存します(SharedPreferences)。
 - 日本の祝日は、ネットも権限も使わず、アプリの中で計算します。READMEで「広告・課金・権限なし」としているので、`uses-permission` を足しません。
 - コードの構成は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の表を見てください。
@@ -18,7 +18,7 @@ AIコーディングエージェント向けの、このリポジトリでの作
 bash scripts/test-calc-version.sh  # リリース用スクリプトのテスト
 ```
 
-CI(`.github/workflows/ci.yml`)も、同じ内容を走らせます。実機がない環境では、ホーム画面での表示は確かめられません。確かめていないことは、確かめたと書かないでください。
+CI(`.github/workflows/ci.yml`)も、同じ内容を走らせます。実機がない環境では、ホーム画面での表示は確かめられません。確かめていないことは、確かめたと書かないでください。実機での確認項目は、[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) の「実機での確認」にあります。
 
 ## 進め方
 
@@ -45,7 +45,7 @@ CI(`.github/workflows/ci.yml`)も、同じ内容を走らせます。実機が�
 - **改行**: リポジトリの中身はLFです。`scripts/*.sh` と `gradlew` をCRLFにしないでください(LinuxのCIで動かなくなります)。
 - **コミットしないもの**: APK、署名キー(`*.jks`、`*.keystore`)、`local.properties`、`.kotlin/`、`build/`。
 - **リリース**: GitHub Actionsの手動実行で行います([docs/RELEASING.md](docs/RELEASING.md))。タグやバージョンは手で作りません。`versionName` は最新のタグから自動で決まります。
-- **Kotlin**: AGP 9 の組み込みサポートを使っています。`org.jetbrains.kotlin.android` プラグインを足し直さないでください。Kotlinのバージョンは、AGPが決めます。
+- **ビルド設定**: AGP 9 の新しいDSLと、組み込みのKotlinを使っています。`org.jetbrains.kotlin.android` プラグインや、古い設定(`android.newDsl=false`、`android.builtInKotlin=false` など)を足し直さないでください。Kotlinのバージョンは、AGPが決めます。`build.gradle.kts` や `gradle.properties` を変えたら、上のGradleコマンドを3つとも通してください。CIは `assembleRelease` を走らせないので、リリースのビルドは `./gradlew assembleRelease` でも確かめます。ビルドのたびに出る「Gradle 10 と互換でない」という警告は、組み込みのKotlinが原因で、動作に影響しません。消そうとして設定を変えないでください。
 - **ファイルの末尾**: すべてのテキストファイルは、最後を改行1つで終えます(`.editorconfig` で指定しています)。
 - **見た目を変えたとき**: `app/src/main/res/drawable-nodpi/widget_preview.png` と `docs/images/widget.png` も差し替えます。
 - **言葉**: コードのコメントとドキュメントは日本語、識別子は英語です。READMEは使う人向け、開発者向けの内容は `docs/` に書きます。
