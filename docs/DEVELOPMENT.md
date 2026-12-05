@@ -87,10 +87,11 @@ Dependabotが、GitHub ActionsとGradleの更新を、毎週プルリクエス�
 
 ## 画像・アイコンの更新
 
-見た目を変えたときは、次の2つを差し替えます。どちらも、実機のスクリーンショットからウィジェットの部分を切り出し、角を丸くして外側を透明にした画像です。
+見た目を変えたときは、次の3つの画像を撮り直して差し替えます。
 
-- `app/src/main/res/drawable-nodpi/widget_preview.png`: ウィジェットを選ぶ画面のプレビュー
-- `docs/images/widget.png`: READMEの画像
+- `app/src/main/res/drawable-nodpi/widget_preview.png`: ウィジェットを選ぶ画面のプレビュー。スクリーンショットからウィジェットの部分を切り出し、角を丸くして外側を透明にした画像です
+- `docs/images/widget_homescreen.png`: READMEの画像(ホーム画面にウィジェットを置いた様子)
+- `docs/images/widget_menu.png`: READMEの画像(ウィジェットを選ぶ画面。アプリのアイコンとプレビューが写っています)
 
 アプリのアイコンは、`app/src/main/res/drawable/` の次の2つのベクターです。背景色は `values/colors.xml` の `ic_launcher_background` です。
 
